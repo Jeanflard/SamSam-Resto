@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: samsam-chef
+  namespace: samsam-test  # <--- On écrit l'adresse ici
+  labels:
+    app: samsam-resto
+spec:
+  replicas: 2 
+  selector:
+    matchLabels:
+      app: samsam-equipier
+  template:
+    metadata:
+      labels:
+        app: samsam-equipier
+    spec:
+      containers:
+      - name: samsam-equipier
+        image: samsam-cuisine:v3 
+        imagePullPolicy: Never    
+        
+        ports:
+        - containerPort: 80 
+        
+        # --- GESTION DES PORTIONS (RESSOURCES) ---
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+        
+        # --- LA PARTIE SÉCURITÉ (SECRET) ---
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: samsam-secret-db
+              key: password
+        
+        # --- LA PARTIE SANTÉ (SONDES) ---
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 10
+
+        # --- ÉTAPE 2 : LE BRANCHEMENT AU GARDE-MANGER ---
+        volumeMounts:
+        - name: stockage-avis            # Nom du lien
+          mountPath: /usr/share/nginx/html/avis # Chemin dans le container
+
+      # --- DÉFINITION DU VOLUME (EXTÉRIEUR AU CONTAINER) ---
+      volumes:
+      - name: stockage-avis
+        persistentVolumeClaim:
+          claimName: samsam-pvc-avis    # Doit correspondre au nom dans samsam-reserve.yaml

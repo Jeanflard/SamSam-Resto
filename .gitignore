@@ -1,0 +1,9 @@
+# Ignorer les fichiers temporaires de Windows
+Thumbs.db
+desktop.ini
+
+# Ignorer les logs
+*.log
+
+# Ignorer les dossiers de configuration d'IDE
+.vscode/

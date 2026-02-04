@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: samsam-comptoir
+  labels:
+    app: samsam-resto
+spec:
+  # Le type LoadBalancer permet à Docker Desktop d'exposer le service sur votre localhost
+  type: LoadBalancer 
+  ports:
+  - port: 80        # Le port sur lequel VOUS allez taper (http://localhost)
+    targetPort: 80  # Le port sur lequel les ÉQUIPIERS écoutent (Nginx)
+    protocol: TCP
+  selector:
+    # TRÈS IMPORTANT : Doit correspondre exactement au label des Pods dans le Deployment
+    app: samsam-equipier
